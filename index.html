@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Selbstwert</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Selbstwert">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" id="appIcon">
+<link rel="icon" id="favicon">
+<script>
+(function(){
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const ctx=c.getContext('2d'),r=110;
+  ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(512-r,0);ctx.quadraticCurveTo(512,0,512,r);
+  ctx.lineTo(512,512-r);ctx.quadraticCurveTo(512,512,512-r,512);ctx.lineTo(r,512);
+  ctx.quadraticCurveTo(0,512,0,512-r);ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);
+  ctx.closePath();ctx.fillStyle='#1C1C1E';ctx.fill();
+  ctx.font='bold 300px -apple-system,Helvetica';ctx.fillStyle='#fff';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S',256,270);
+  const u=c.toDataURL('image/png');
+  document.getElementById('appIcon').href=u;document.getElementById('favicon').href=u;
+})();
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+–bg:#000;–s1:#1C1C1E;–s2:#2C2C2E;–s3:#3A3A3C;
+–t1:#fff;–t2:rgba(255,255,255,.55);–t3:rgba(255,255,255,.28);
+–border:rgba(255,255,255,.07);–green:#30D158;–r:18px;
+–font:-apple-system,‘Helvetica Neue’,sans-serif;
+}
+body.light{
+–bg:#F2F2F7;–s1:#fff;–s2:#E5E5EA;–s3:#D1D1D6;
+–t1:#000;–t2:rgba(0,0,0,.5);–t3:rgba(0,0,0,.25);–border:rgba(0,0,0,.06);
+}
+html,body{
+background:var(–bg);color:var(–t1);font-family:var(–font);
+min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+transition:background .3s,color .3s;
+}
+.screen{display:none;min-height:100vh;flex-direction:column;background:var(–bg);transition:background .3s;}
+.screen.active{display:flex;}
+.page{
+padding:max(56px,calc(44px + env(safe-area-inset-top))) 20px max(40px,calc(20px + env(safe-area-inset-bottom)));
+max-width:430px;margin:0 auto;width:100%;flex:1;
+}
+.nav-bar{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.back-btn{
+width:32px;height:32px;background:var(–s2);border:none;border-radius:50%;
+cursor:pointer;color:var(–t1);font-size:15px;display:flex;align-items:center;
+justify-content:center;flex-shrink:0;transition:background .15s;
+}
+.back-btn:hover{background:var(–s3);}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-.4px;flex:1;}
+.icon-btn{
+width:36px;height:36px;background:var(–s2);border:none;border-radius:50%;
+cursor:pointer;color:var(–t1);font-size:16px;display:flex;align-items:center;
+justify-content:center;transition:background .15s;flex-shrink:0;
+}
+.icon-btn:hover{background:var(–s3);}
+.card{
+background:var(–s1);border-radius:var(–r);padding:18px;
+border:1px solid var(–border);position:relative;overflow:hidden;
+transition:background .15s,transform .12s;
+}
+.card.tap{cursor:pointer;}
+.card.tap:active{transform:scale(.98);}
+.c-label{font-size:11px;font-weight:500;color:var(–t2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+.c-sub{font-size:13px;color:var(–t3);}
+::-webkit-scrollbar{width:0;}
+
+/* ── HOME ── */
+.home-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;}
+.app-title{font-size:34px;font-weight:700;letter-spacing:-.6px;}
+.app-sub{font-size:13px;color:var(–t2);margin-top:3px;}
+.cards{display:flex;flex-direction:column;gap:12px;}
+
+/* today card */
+.today-card{background:var(–s1);border-radius:var(–r);border:1px solid var(–border);overflow:hidden;word-break:break-word;}
+.today-top{padding:18px 18px 14px;}
+.today-stem{font-size:17px;font-weight:400;line-height:1.5;color:var(–t1);margin-top:6px;}
+.today-btn{
+display:block;width:100%;padding:16px 18px;
+background:var(–t1);color:var(–bg);
+border:none;font-family:var(–font);font-size:15px;font-weight:600;
+cursor:pointer;text-align:center;transition:opacity .15s;
+letter-spacing:-.1px;
+}
+.today-btn:active{opacity:.7;}
+.today-done-row{padding:14px 18px;display:flex;align-items:center;gap:8px;}
+.today-done-icon{font-size:18px;color:var(–green);}
+.today-done-text{font-size:14px;color:var(–t2);}
+
+/* ring */
+.ring{position:relative;width:44px;height:44px;flex-shrink:0;}
+.ring svg{transform:rotate(-90deg);}
+.ring-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+
+/* stat cards */
+.stat-row-cards{display:flex;gap:12px;}
+.stat-card{flex:1;background:var(–s1);border-radius:var(–r);padding:16px;border:1px solid var(–border);}
+.stat-num{font-size:36px;font-weight:700;letter-spacing:-1.5px;line-height:1;margin-top:4px;}
+
+/* ── WEEK LIST ── */
+.wlist{display:flex;flex-direction:column;gap:8px;}
+.wrow{
+background:var(–s1);border-radius:var(–r);padding:15px 18px;
+display:flex;align-items:center;gap:14px;cursor:pointer;
+border:1px solid var(–border);transition:background .15s,transform .1s;
+}
+.wrow:active{transform:scale(.99);}
+.wrow.active-week{border-color:rgba(255,255,255,.25);}
+body.light .wrow.active-week{border-color:rgba(0,0,0,.25);}
+.wrow.done-week{border-color:var(–green);border-opacity:.4;}
+.wr-n{font-size:17px;font-weight:700;color:var(–t2);min-width:26px;}
+.wr-info{flex:1;}
+.wr-theme{font-size:15px;font-weight:600;}
+.wr-sub{font-size:12px;color:var(–t2);margin-top:1px;}
+.wr-right{display:flex;align-items:center;gap:6px;}
+.check{color:var(–green);font-size:18px;}
+.wr-arr{color:var(–t3);font-size:14px;}
+
+/* ── WEEK DETAIL ── */
+.week-hero{
+background:var(–s1);border-radius:var(–r);border:1px solid var(–border);
+padding:20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;
+}
+.wh-n{font-size:52px;font-weight:700;letter-spacing:-2px;line-height:1;}
+.wh-theme{font-size:13px;color:var(–t2);margin-top:3px;}
+.wh-stems{font-size:12px;color:var(–t3);margin-top:1px;}
+.wh-r{text-align:right;}
+.wh-cnt{font-size:32px;font-weight:700;letter-spacing:-1px;}
+.wh-clabel{font-size:11px;color:var(–t3);}
+
+/* day tabs */
+.day-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px;}
+.day-tab{
+background:var(–s2);border:none;border-radius:20px;
+padding:6px 14px;font-family:var(–font);font-size:13px;font-weight:500;
+color:var(–t2);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;
+}
+.day-tab.on{background:var(–t1);color:var(–bg);}
+.day-tab.has-entries{color:var(–t1);}
+.day-tab.done-day::after{content:’ ✓’;color:var(–green);font-size:11px;}
+
+/* stem list */
+.slist{display:flex;flex-direction:column;gap:10px;}
+.srow{
+background:var(–s1);border-radius:var(–r);padding:18px;
+cursor:pointer;border:1px solid var(–border);transition:background .15s,transform .1s;
+}
+.srow:active{transform:scale(.99);}
+.sr-lbl{font-size:11px;color:var(–t3);text-transform:uppercase;letter-spacing:.1em;font-weight:500;margin-bottom:6px;}
+.sr-text{font-size:16px;font-weight:400;line-height:1.5;}
+.sr-cnt{font-size:12px;color:var(–t3);margin-top:8px;}
+.sr-cnt.has{color:var(–green);}
+
+/* weekend box */
+.wknd-box{
+background:var(–s1);border-radius:var(–r);padding:18px;
+border:1px dashed rgba(255,255,255,.15);margin-top:16px;cursor:pointer;
+transition:background .15s;
+}
+body.light .wknd-box{border-color:rgba(0,0,0,.15);}
+.wknd-box:active{background:var(–s2);}
+.wknd-lbl{font-size:11px;color:var(–t3);text-transform:uppercase;letter-spacing:.1em;font-weight:500;margin-bottom:8px;}
+.wknd-text{font-size:14px;color:var(–t2);line-height:1.6;font-style:italic;}
+.wknd-cnt{font-size:12px;color:var(–green);margin-top:6px;}
+
+/* ── FOCUS ── */
+#focus{overflow-y:auto;}
+#focus .page{padding-bottom:60px;}
+.f-stem-card{background:var(–s1);border-radius:var(–r);border:1px solid var(–border);padding:20px;margin-bottom:12px;}
+.f-stem-lbl{font-size:11px;font-weight:500;color:var(–t2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+.f-stem-text{font-size:18px;font-weight:400;line-height:1.55;color:var(–t1);}
+.f-nav-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.f-tab{
+background:var(–s2);border:none;border-radius:20px;padding:5px 13px;
+font-family:var(–font);font-size:12px;font-weight:500;color:var(–t2);cursor:pointer;transition:all .15s;
+}
+.f-tab.on{background:var(–t1);color:var(–bg);}
+
+/* day nav in focus */
+.f-day-nav{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.f-day-btn{
+background:var(–s2);border:none;border-radius:20px;padding:5px 12px;
+font-family:var(–font);font-size:12px;font-weight:500;color:var(–t2);cursor:pointer;
+white-space:nowrap;transition:all .15s;flex-shrink:0;
+}
+.f-day-btn.on{background:var(–t1);color:var(–bg);}
+.f-day-btn.has::after{content:’ ✓’;color:var(–green);font-size:10px;}
+
+.f-entries-card{background:var(–s1);border-radius:var(–r);border:1px solid var(–border);padding:18px;margin-bottom:12px;}
+.f-entries-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.f-entries-lbl{font-size:11px;font-weight:500;color:var(–t2);letter-spacing:.08em;text-transform:uppercase;}
+.f-counter{font-size:12px;color:var(–t3);transition:color .3s;}
+.f-counter.ok{color:var(–green);}
+.fentry{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(–border);animation:eIn .2s ease;}
+@keyframes eIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.fentry:last-child{border-bottom:none;}
+.fe-n{font-size:12px;color:var(–t3);min-width:18px;}
+.fe-t{font-size:15px;font-weight:300;color:var(–t1);flex:1;line-height:1.5;word-break:break-word;}
+.fe-del{background:none;border:none;color:var(–t3);font-size:18px;cursor:pointer;padding:4px 6px;line-height:1;flex-shrink:0;}
+.f-input-card{background:var(–s1);border-radius:var(–r);border:1px solid var(–border);padding:16px 18px;display:flex;align-items:center;gap:12px;}
+.f-input{flex:1;background:none;border:none;outline:none;font-family:var(–font);font-size:16px;font-weight:300;color:var(–t1);caret-color:var(–t1);}
+.f-input::placeholder{color:var(–t3);}
+.f-add{
+width:32px;height:32px;background:var(–s2);border:none;border-radius:50%;
+cursor:pointer;color:var(–t1);font-size:20px;display:flex;align-items:center;
+justify-content:center;flex-shrink:0;transition:background .15s,transform .1s;
+}
+.f-add:active{transform:scale(1.1);}
+
+/* ── GUIDE ── */
+.guide-card{background:var(–s1);border-radius:var(–r);border:1px solid var(–border);padding:20px;margin-bottom:12px;}
+.guide-card h3{font-size:13px;font-weight:600;color:var(–t2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.guide-card p{font-size:15px;line-height:1.7;color:var(–t1);}
+.guide-card .quote{font-style:italic;color:var(–t2);border-left:2px solid var(–t3);padding-left:14px;margin-top:10px;}
+</style>
+
+</head>
+<body>
+
+<!-- ═══ HOME ═══ -->
+
+<div id="home" class="screen active">
+<div class="page">
+  <div class="home-head">
+    <div>
+      <div class="app-title">Selbstwert</div>
+      <div class="app-sub">31-Wochen-Programm</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" style="font-size:12px;font-weight:700;">D</button>
+      <button class="icon-btn" onclick="show('guide')" title="Anleitung" style="font-size:14px;font-weight:700;">?</button>
+      <button class="icon-btn" onclick="show('weeklist')">☰</button>
+    </div>
+  </div>
+
+  <div class="cards">
+
+```
+<!-- today card -->
+<div class="today-card">
+  <div class="today-top">
+    <div class="c-label" id="todayLabel">Heute · Tag 1</div>
+    <div class="today-stem" id="todayStem">–</div>
+  </div>
+  <div id="todayDoneRow" style="display:none;" class="today-done-row">
+    <span class="today-done-icon">✓</span>
+    <span class="today-done-text" id="todayDoneText">Heute erledigt</span>
+  </div>
+  <button class="today-btn" id="todayBtn" onclick="startToday()">Jetzt starten →</button>
+</div>
+
+<!-- stat cards -->
+<div style="display:flex;gap:12px;">
+  <div class="card" style="flex:1;cursor:pointer;" onclick="show('weeklist')">
+    <div class="c-label">Aktuelle Woche</div>
+    <div style="font-size:28px;font-weight:700;letter-spacing:-1px;margin-top:4px;" id="hWeek">Woche 1</div>
+    <div class="c-sub" style="margin-top:2px;" id="hTheme">–</div>
+  </div>
+  <div class="card" style="flex:1;cursor:pointer;" onclick="show('weeklist')">
+    <div class="c-label">Fortschritt</div>
+    <div style="font-size:36px;font-weight:700;letter-spacing:-1px;margin-top:4px;" id="hWeeksDone">0</div>
+    <div class="c-sub" style="margin-top:2px;">/ 31 Wochen</div>
+  </div>
+</div>
+
+<!-- week progress bar -->
+<div class="card">
+  <div class="c-label" id="hDayLabel">Tag 1 von 5</div>
+  <div style="display:flex;gap:6px;margin-top:8px;" id="dayDots"></div>
+  <div style="font-size:13px;color:var(--t2);margin-top:10px;" id="hTotalEntries">0 Einträge gesamt</div>
+</div>
+```
+
+  </div>
+</div>
+</div>
+
+<!-- ═══ WEEK LIST ═══ -->
+
+<div id="weeklist" class="screen">
+<div class="page">
+  <div class="nav-bar">
+    <button class="back-btn" onclick="show('home')">←</button>
+    <div class="page-title">Alle Wochen</div>
+  </div>
+  <div class="wlist" id="wlistEl"></div>
+</div>
+</div>
+
+<!-- ═══ WEEK DETAIL ═══ -->
+
+<div id="weekdetail" class="screen">
+<div class="page">
+  <div class="nav-bar">
+    <button class="back-btn" onclick="show('weeklist')">←</button>
+    <div class="page-title" id="dtitle">Woche 1</div>
+    <div id="dCheckmark" style="display:none;color:var(--green);font-size:20px;">✓</div>
+  </div>
+
+  <div class="week-hero">
+    <div>
+      <div class="wh-n" id="dBig">1</div>
+      <div class="wh-theme" id="dTheme">–</div>
+      <div class="wh-stems" id="dStems">4 Satzstämme · 5 Tage</div>
+    </div>
+    <div class="wh-r">
+      <div class="wh-cnt" id="dCnt">0</div>
+      <div class="wh-clabel">Einträge</div>
+    </div>
+  </div>
+
+  <!-- day tabs -->
+
+  <div class="day-tabs" id="detailDayTabs"></div>
+
+  <div class="slist" id="slistEl"></div>
+
+  <div class="wknd-box" onclick="openWeekendReflection()">
+    <div class="wknd-lbl">Wochenend-Reflexion</div>
+    <div class="wknd-text">„Wenn irgendetwas von dem, was ich diese Woche geschrieben habe, wahr ist, wäre es hilfreich, wenn ich …"</div>
+    <div class="wknd-cnt" id="wkndCnt" style="display:none;"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ FOCUS ═══ -->
+
+<div id="focus" class="screen">
+<div class="page">
+  <div class="nav-bar">
+    <button class="back-btn" onclick="closeFocus()">←</button>
+    <div class="page-title" id="fTitle">Woche 1 · Tag 1</div>
+  </div>
+
+  <div class="f-stem-card">
+    <div class="f-stem-lbl">Satzstamm</div>
+    <div class="f-stem-text" id="fStem"></div>
+    <div class="f-nav-tabs" id="fStemTabs"></div>
+  </div>
+
+  <div style="margin-bottom:6px;">
+    <div class="c-label" style="margin-bottom:6px;">Tag</div>
+    <div class="f-day-nav" id="fDayNav"></div>
+  </div>
+
+  <div class="f-entries-card">
+    <div class="f-entries-header">
+      <div class="f-entries-lbl">Antworten</div>
+      <div class="f-counter" id="fCtr">0 / 6</div>
+    </div>
+    <div id="fEntries"></div>
+  </div>
+
+  <div class="f-input-card">
+    <input class="f-input" id="fInput" placeholder="… schreib einfach weiter"
+      onkeydown="fKey(event)" autocomplete="off"/>
+    <button class="f-add" onclick="fAdd()">+</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ WEEKEND REFLECTION ═══ -->
+
+<div id="weekend" class="screen">
+<div class="page">
+  <div class="nav-bar">
+    <button class="back-btn" onclick="show('weekdetail')">←</button>
+    <div class="page-title">Wochenreflexion</div>
+  </div>
+
+  <div class="f-stem-card" style="margin-bottom:12px;">
+    <div class="f-stem-lbl">Satzstamm</div>
+    <div class="f-stem-text">Wenn irgendetwas von dem, was ich diese Woche geschrieben habe, wahr ist, wäre es hilfreich, wenn ich …</div>
+  </div>
+
+  <div class="f-entries-card">
+    <div class="f-entries-header">
+      <div class="f-entries-lbl">Antworten</div>
+      <div class="f-counter" id="wkndCtr">0 / 6</div>
+    </div>
+    <div id="wkndEntries"></div>
+  </div>
+
+  <div class="f-input-card">
+    <input class="f-input" id="wkndInput" placeholder="… schreib einfach weiter"
+      onkeydown="wkndKey(event)" autocomplete="off"/>
+    <button class="f-add" onclick="wkndAdd()">+</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ GUIDE ═══ -->
+
+<div id="guide" class="screen">
+<div class="page">
+  <div class="nav-bar">
+    <button class="back-btn" onclick="show('home')">←</button>
+    <div class="page-title">Anleitung</div>
+  </div>
+
+  <div class="guide-card">
+    <h3>Was ist das hier?</h3>
+    <p>Dieses Programm basiert auf <em>The Six Pillars of Self-Esteem</em> von Nathaniel Branden. Die Kernidee: Selbstwertgefühl kann nicht direkt aufgebaut werden – es entsteht als Ergebnis konkreter innerer Praktiken.</p>
+  </div>
+
+  <div class="guide-card">
+    <h3>Die Methode</h3>
+    <p>Du vervollständigst unvollständige Sätze – so schnell wie möglich, ohne nachzudenken, ohne zu zensieren. Kein Richtig oder Falsch. Dein Ziel sind <strong>6–10 Antworten pro Satz</strong>.</p>
+  </div>
+
+  <div class="guide-card">
+    <h3>Tagesablauf</h3>
+    <p><strong>Täglich (Tag 1–5 pro Woche)</strong> – mach dieselben Satzstämme jeden Tag. Dein Gehirn liefert jeden Tag neue, tiefere Antworten.<br><br>
+    <strong>Am Ende der Woche</strong> – lies alles der Woche und beantworte die Wochenreflexion.</p>
+  </div>
+
+  <div class="guide-card">
+    <h3>Wichtige Regeln</h3>
+    <p>· Schreib so schnell du kannst – kein Pausieren<br>
+    · Nicht bewerten ob es „wahr" oder „tief" ist<br>
+    · Wenn nichts kommt: einfach irgendetwas erfinden<br>
+    · Nie weniger als 6 Antworten pro Satz<br>
+    · Lies nicht nach was du gestern geschrieben hast</p>
+  </div>
+
+  <div class="guide-card">
+    <h3>Die 6 Säulen</h3>
+    <p><strong>1. Bewusst leben</strong> – Verstand aktiv einsetzen (Wo. 1–3)<br><br>
+    <strong>2. Selbstakzeptanz</strong> – nicht in feindseliger Beziehung zu sich selbst sein (Wo. 4–10)<br><br>
+    <strong>3. Selbstverantwortung</strong> – das eigene Leben als persönliche Aufgabe (Wo. 11–13)<br><br>
+    <strong>4. Selbstbehauptung</strong> – eigene Werte im Alltag leben (Wo. 14–15)<br><br>
+    <strong>5. Zielgerichtet leben</strong> – konkrete Ziele und Handlungen (Wo. 16–17)<br><br>
+    <strong>6. Integrität</strong> – so leben wie man es von sich fordert (Wo. 18–19)</p>
+  </div>
+
+  <div class="guide-card">
+    <h3>Spiegelübung</h3>
+    <p>Täglich 2 Minuten vor dem Spiegel, laut sagen:</p>
+    <p class="quote">„Was auch immer meine Schwächen oder Unzulänglichkeiten sind – ich akzeptiere mich vollständig und ohne Vorbehalt."</p>
+    <p style="margin-top:10px;">Morgens und abends, 2 Wochen lang.</p>
+  </div>
+
+  <div class="guide-card" style="margin-bottom:0;">
+    <h3>Der wichtigste Satz</h3>
+    <p class="quote">„Selbstakzeptanz ist die Voraussetzung für Veränderung. Ich kann von einem Fehler nicht lernen, den ich nicht akzeptieren kann, gemacht zu haben."<br><br>— Nathaniel Branden</p>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* ══════ DATA ══════ */
+const DAYS_PER_WEEK = 5;
+
+const W=[
+  {t:"Grundlagen",s:["Wenn ich heute mehr Bewusstsein in mein Leben bringe …","Wenn ich heute mehr Verantwortung für meine Entscheidungen übernehme …","Wenn ich heute mehr darauf achte, wie ich mit Menschen umgehe …","Wenn ich mein Energielevel heute um 5% steigere …"]},
+  {t:"Bewusstsein vertiefen",s:["Wenn ich 5% mehr Bewusstsein in meine wichtigen Beziehungen bringe …","Wenn ich 5% mehr Bewusstsein für meine Unsicherheiten bringe …","Wenn ich 5% mehr Bewusstsein für meine tiefsten Bedürfnisse bringe …","Wenn ich 5% mehr Bewusstsein für meine Emotionen bringe …"]},
+  {t:"Zuhören & Menschen",s:["Wenn ich Zuhören als kreativen Akt behandle …","Wenn ich bemerke, wie Menschen von meiner Aufmerksamkeit berührt werden …","Wenn ich mehr Bewusstsein in meinen Umgang mit Menschen bringe …","Wenn ich mich verpflichte, fair und wohlwollend mit Menschen umzugehen …"]},
+  {t:"Selbstwertgefühl aktivieren",s:["Wenn ich heute ein höheres Selbstwertgefühl in meine Aktivitäten bringe …","Wenn ich heute ein höheres Selbstwertgefühl in meinen Umgang mit Menschen bringe …","Wenn ich heute 5% selbstakzeptierender bin …","Wenn ich mich selbst akzeptiere, auch wenn ich Fehler mache …","Wenn ich mich selbst akzeptiere, auch wenn ich verwirrt und überfordert bin …"]},
+  {t:"Körper & Konflikte",s:["Wenn ich meinen Körper mehr akzeptiere …","Wenn ich meinen Körper verleugne und ablehne …","Wenn ich meine inneren Konflikte verleugne …","Wenn ich alle Teile von mir mehr akzeptiere …"]},
+  {t:"Gefühle & Gedanken",s:["Wenn ich heute mein Selbstwertgefühl steigern wollte, könnte ich …","Wenn ich meine Gefühle mehr akzeptiere …","Wenn ich meine Gefühle verleugne und ablehne …","Wenn ich meine Gedanken mehr akzeptiere …","Wenn ich meine Gedanken verleugne und ablehne …"]},
+  {t:"Angst & Schmerz",s:["Wenn ich meine Ängste mehr akzeptiere …","Wenn ich meine Ängste verleugne und ablehne …","Wenn ich meinen Schmerz mehr akzeptiere …","Wenn ich meinen Schmerz verleugne und ablehne …"]},
+  {t:"Wut & Sexualität",s:["Wenn ich meine Wut mehr akzeptiere …","Wenn ich meine Wut verleugne und ablehne …","Wenn ich meine Sexualität mehr akzeptiere …","Wenn ich meine Sexualität verleugne und ablehne …"]},
+  {t:"Aufregung & Intelligenz",s:["Wenn ich meine Aufregung mehr akzeptiere …","Wenn ich meine Aufregung verleugne und ablehne …","Wenn ich meine Intelligenz mehr akzeptiere …","Wenn ich meine Intelligenz verleugne und ablehne …"]},
+  {t:"Freude & Integration",s:["Wenn ich meine Freude mehr akzeptiere …","Wenn ich meine Freude verleugne und ablehne …","Wenn ich mehr Bewusstsein für alle Teile von mir bringe …","Während ich lerne, mich so zu akzeptieren, wie ich bin …"]},
+  {t:"Selbstverantwortung",s:["Selbstverantwortung bedeutet für mich …","Wenn ich 5% mehr Verantwortung für mein Leben übernehme …","Wenn ich Verantwortung für mein Leben vermeide …","Wenn ich 5% mehr Verantwortung für meine Ziele übernehme …","Wenn ich Verantwortung für meine Ziele vermeide …"]},
+  {t:"Verantwortung in Beziehungen",s:["Wenn ich 5% mehr Verantwortung für den Erfolg meiner Beziehungen übernehme …","Manchmal mache ich mich passiv, wenn ich …","Manchmal mache ich mich hilflos, wenn ich …","Ich werde mir bewusst …"]},
+  {t:"Verantwortung fürs Leben",s:["Wenn ich 5% mehr Verantwortung für meinen Lebensstandard übernehme …","Wenn ich 5% mehr Verantwortung für meine Wahl der Begleiter übernehme …","Wenn ich 5% mehr Verantwortung für mein persönliches Glück übernehme …","Wenn ich 5% mehr Verantwortung für mein Selbstwertgefühl übernehme …"]},
+  {t:"Selbstbehauptung",s:["Selbstbehauptung bedeutet für mich …","Wenn ich heute 5% selbstbehauptender leben würde …","Wenn ich meine Gedanken und Gefühle heute mit Respekt behandle …","Wenn ich meine Wünsche heute mit Respekt behandle …"]},
+  {t:"Eigene Bedürfnisse",s:["Wenn mir (als Kind) jemand gesagt hätte, dass meine Wünsche wirklich wichtig sind …","Wenn ich (als Kind) gelernt hätte, mein Leben zu ehren …","Wenn ich mein Leben als unwichtig behandle …","Wenn ich bereit wäre, Ja zu sagen, wenn ich Ja will, und Nein, wenn ich Nein will …","Wenn ich bereit wäre, die Musik in mir zu zeigen …","Wenn ich 5% mehr von dem ausdrücken würde, wer ich bin …"]},
+  {t:"Zielgerichtet leben",s:["Zielgerichtet leben bedeutet für mich …","Wenn ich 5% mehr Zielgerichtetheit in mein Leben bringe …","Wenn ich bei der Arbeit 5% zielgerichteter handle …","Wenn ich in meinen Beziehungen 5% zielgerichteter handle …"]},
+  {t:"Ziele & Glück",s:["Wenn ich 5% mehr Zielgerichtetheit für meine tiefsten Sehnsüchte aufbringe …","Wenn ich mehr Verantwortung für die Erfüllung meiner Wünsche übernehme …","Wenn ich mein Glück zu einem bewussten Ziel mache …"]},
+  {t:"Integrität",s:["Integrität bedeutet für mich …","Wenn ich mir Momente anschaue, wo vollständige Integrität schwer fällt …","Wenn ich 5% mehr Integrität in mein Leben bringe …","Wenn ich 5% mehr Integrität in meine Arbeit bringe …"]},
+  {t:"Integrität in Beziehungen",s:["Wenn ich 5% mehr Integrität in meine Beziehungen bringe …","Wenn ich den Werten treu bleibe, die ich für richtig halte …","Wenn ich mich weigere, nach Werten zu leben, die ich nicht respektiere …","Wenn ich meinen Selbstrespekt als hohe Priorität behandle …"]},
+  {t:"Das innere Kind",s:["Wenn das Kind in mir sprechen könnte, würde es sagen …","Wenn der Teenager, der ich einmal war, noch in mir existiert …","Wenn mein innerer Teenager sprechen könnte, würde er/sie sagen …","Bei dem Gedanken, meinem inneren Kind zu helfen …","Bei dem Gedanken, meinem inneren Teenager zu helfen …","Wenn ich mich mit meinen jüngeren Anteilen anfreunden könnte …"]},
+  {t:"Jüngere Anteile akzeptieren",s:["Wenn sich mein inneres Kind von mir akzeptiert fühlen würde …","Wenn mein innerer Teenager das Gefühl hätte, dass ich auf seiner/ihrer Seite bin …","Wenn meine jüngeren Anteile spüren würden, dass ich Mitgefühl für ihre Kämpfe habe …","Wenn ich mein inneres Kind in meine Arme nehmen könnte …","Wenn ich meinen inneren Teenager in meine Arme nehmen könnte …"]},
+  {t:"Ablehnung erkennen",s:["Manchmal fühlt sich mein inneres Kind von mir abgelehnt, wenn ich …","Manchmal fühlt sich mein innerer Teenager von mir abgelehnt, wenn ich …","Etwas, das mein inneres Kind von mir braucht und selten bekommt, ist …","Etwas, das mein innerer Teenager von mir braucht und nicht bekommen hat, ist …","Eine Art, wie mein inneres Kind sich für Ablehnung rächt, ist …"]},
+  {t:"Verbindung herstellen",s:["Bei dem Gedanken, meinem inneren Kind zu geben, was es von mir braucht …","Bei dem Gedanken, meinem inneren Teenager zu geben, was er/sie von mir braucht …","Wenn sich mein inneres Kind und ich ineinander verlieben würden …","Wenn sich mein innerer Teenager und ich ineinander verlieben würden …"]},
+  {t:"Vertrauen aufbauen",s:["Wenn ich akzeptiere, dass mein inneres Kind Zeit braucht, um mir zu vertrauen …","Wenn ich akzeptiere, dass mein innerer Teenager Zeit braucht, um mir zu vertrauen …","Während ich verstehe, dass mein inneres Kind und mein Teenager beide Teil von mir sind …","Ich werde mir bewusst …"]},
+  {t:"Schwierige Gefühle",s:["Manchmal, wenn ich Angst habe …","Manchmal, wenn ich verletzt bin …","Manchmal, wenn ich wütend bin …","Ein effektiver Weg, mit Angst umzugehen, könnte sein …","Ein effektiver Weg, mit Verletzung umzugehen, könnte sein …","Ein effektiver Weg, mit Wut umzugehen, könnte sein …"]},
+  {t:"Positive Gefühle",s:["Manchmal, wenn ich aufgeregt bin …","Manchmal, wenn ich mich sexuell angezogen fühle …","Wenn ich mich mit meiner Aufregung anfreunde …","Wenn ich mich mit meiner Sexualität anfreunde …","Während ich mich mit der vollen Bandbreite meiner Emotionen wohler fühle …"]},
+  {t:"Sicherer Raum",s:["Wenn ich daran denke, eine bessere Freundschaft mit meinem inneren Kind aufzubauen …","Wenn ich daran denke, eine bessere Freundschaft mit meinem inneren Teenager aufzubauen …","Während ich einen sicheren Raum für mein inneres Kind schaffe …","Während ich einen sicheren Raum für meinen inneren Teenager schaffe …"]},
+  {t:"Elternstimmen",s:["Meine Mutter gab mir ein Bild von mir als …","Mein Vater gab mir ein Bild von mir als …","Meine Mutter spricht durch meine Stimme, wenn ich mir sage …","Mein Vater spricht durch meine Stimme, wenn ich mir sage …"]},
+  {t:"Elternbeziehungen",s:["Wenn ich 5% mehr Bewusstsein in meine Beziehung zu meiner Mutter bringe …","Wenn ich 5% mehr Bewusstsein in meine Beziehung zu meinem Vater bringe …","Wenn ich meine Mutter und meinen Vater realistisch betrachte …","Wenn ich über das Bewusstsein nachdenke, das ich in meine Beziehung zu meiner Mutter bringe …"]},
+  {t:"Psychologische Freiheit",s:["Bei dem Gedanken, psychologisch frei von meiner Mutter zu sein …","Bei dem Gedanken, psychologisch frei von meinem Vater zu sein …","Bei dem Gedanken, vollständig mir selbst zu gehören …","Wenn mein Leben wirklich mir gehört …","Wenn ich wirklich in der Lage bin, unabhängig zu überleben …"]},
+  {t:"Alle sechs Säulen",s:["Wenn ich 5% mehr Bewusstsein in mein Leben bringe …","Wenn ich 5% selbstakzeptierender bin …","Wenn ich 5% mehr Selbstverantwortung in mein Leben bringe …","Wenn ich 5% selbstbehauptender handle …","Wenn ich mein Leben 5% zielgerichteter lebe …","Wenn ich 5% mehr Integrität in mein Leben bringe …","Wenn ich tief einatme und zulasse, zu spüren, wie sich Selbstwertgefühl anfühlt …"]}
+];
+
+/* ══════ STATE ══════
+  Storage structure:
+  entries: { "w{wi}_s{si}_d{day}": ["text",...] }  day = 1..5
+  weekend: { "w{wi}": ["text",...] }
+  currentWeek: number (0-indexed)
+  currentDay: number (1-5)
+*/
+let db = { entries:{}, weekend:{}, currentWeek:0, currentDay:1 };
+let vw=0, fw=0, fs=0, fd=1; // view week, focus week/stem/day
+
+function save(){ try{ localStorage.setItem('sw2', JSON.stringify(db)); }catch(e){} }
+function load(){
+  try{
+    const d=localStorage.getItem('sw2');
+    if(d) db=JSON.parse(d);
+  }catch(e){}
+}
+
+// entry key: week, stem, day
+const ek=(w,s,d)=>`w${w}_s${s}_d${d}`;
+const getE=(w,s,d)=>db.entries[ek(w,s,d)]||[];
+const setE=(w,s,d,l)=>{ db.entries[ek(w,s,d)]=l; save(); };
+
+const getWknd=(w)=>db.weekend[`w${w}`]||[];
+const setWknd=(w,l)=>{ db.weekend[`w${w}`]=l; save(); };
+
+// day done = at least one stem has 6+ entries that day
+const dayDone=(w,d)=>W[w].s.some((_,s)=>getE(w,s,d).length>=6);
+// week done = all 5 days done + weekend has entries
+const weekDone=(w)=>{
+  const allDays=[1,2,3,4,5].every(d=>dayDone(w,d));
+  return allDays && getWknd(w).length>0;
+};
+const totalEntries=()=>Object.values(db.entries).reduce((a,b)=>a+(b||[]).length,0);
+const weeksDone=()=>W.reduce((a,_,i)=>a+(weekDone(i)?1:0),0);
+
+const esc=(t)=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ══════ SCREENS ══════ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='home') renderHome();
+  if(id==='weeklist') renderWList();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  const light=document.body.classList.contains('light');
+  document.getElementById('themeBtn').textContent=light?'L':'D';
+  try{ localStorage.setItem('sw_theme',light?'light':'dark'); }catch(e){}
+}
+
+/* ══════ HOME ══════ */
+function renderHome(){
+  const cw=db.currentWeek, cd=db.currentDay, wk=W[cw];
+
+  document.getElementById('hWeek').textContent=`Woche ${cw+1}`;
+  document.getElementById('hTheme').textContent=wk.t;
+  document.getElementById('hWeeksDone').textContent=weeksDone();
+  document.getElementById('hTotalEntries').textContent=`${totalEntries()} Einträge gesamt`;
+  document.getElementById('hDayLabel').textContent=`Tag ${cd} von ${DAYS_PER_WEEK}`;
+
+  // day dots
+  const dots=document.getElementById('dayDots');
+  dots.innerHTML='';
+  for(let d=1;d<=DAYS_PER_WEEK;d++){
+    const dot=document.createElement('div');
+    const done=dayDone(cw,d);
+    const current=d===cd;
+    dot.style.cssText=`width:${current?32:10}px;height:10px;border-radius:10px;background:${done?'var(--green)':current?'var(--t1)':'var(--s3)'};transition:all .3s;`;
+    dots.appendChild(dot);
+  }
+
+  // today card - show first stem as preview
+  const firstStem=wk.s[0];
+  document.getElementById('todayLabel').textContent=`Woche ${cw+1} · Tag ${cd}`;
+  document.getElementById('todayStem').textContent=firstStem;
+
+  const todayAllDone=dayDone(cw,cd);
+  document.getElementById('todayDoneRow').style.display=todayAllDone?'flex':'none';
+  document.getElementById('todayBtn').style.display=todayAllDone?'none':'block';
+  if(todayAllDone){
+    const remaining=[1,2,3,4,5].filter(d=>!dayDone(cw,d));
+    if(remaining.length>0){
+      document.getElementById('todayDoneText').textContent=`Tag ${cd} erledigt · Noch ${remaining.length} Tage`;
+    } else if(getWknd(cw).length===0){
+      document.getElementById('todayDoneRow').innerHTML='<span class="today-done-icon">✓</span><span class="today-done-text">Alle 5 Tage erledigt – jetzt Wochenreflexion</span>';
+    } else {
+      document.getElementById('todayDoneText').textContent='Woche abgeschlossen ✓';
+    }
+  }
+}
+
+function startToday(){
+  fw=db.currentWeek; fs=0; fd=db.currentDay;
+  renderFocus();
+  show('focus');
+  setTimeout(()=>document.getElementById('fInput').focus(),200);
+}
+
+/* ══════ WEEK LIST ══════ */
+function renderWList(){
+  const el=document.getElementById('wlistEl');
+  el.innerHTML='';
+  W.forEach((w,i)=>{
+    const done=weekDone(i);
+    const active=i===db.currentWeek;
+    const r=document.createElement('div');
+    r.className='wrow'+(active?' active-week':'')+(done?' done-week':'');
+    const totalW=Object.keys(db.entries).filter(k=>k.startsWith(`w${i}_`)).reduce((a,k)=>a+(db.entries[k]||[]).length,0);
+    r.innerHTML=`
+      <div class="wr-n">${i+1}</div>
+      <div class="wr-info">
+        <div class="wr-theme">${w.t}</div>
+        <div class="wr-sub">${w.s.length} Sätze · 5 Tage${totalW>0?' · '+totalW+' Einträge':''}</div>
+      </div>
+      <div class="wr-right">
+        ${done?'<span class="check">✓</span>':'<span class="wr-arr">↗</span>'}
+      </div>`;
+    r.onclick=()=>{ vw=i; renderDetail(i); show('weekdetail'); };
+    el.appendChild(r);
+  });
+}
+
+/* ══════ WEEK DETAIL ══════ */
+function renderDetail(wi){
+  const wk=W[wi];
+  const done=weekDone(wi);
+  document.getElementById('dtitle').textContent=`Woche ${wi+1}`;
+  document.getElementById('dBig').textContent=wi+1;
+  document.getElementById('dTheme').textContent=wk.t;
+  document.getElementById('dStems').textContent=`${wk.s.length} Satzstämme · 5 Tage`;
+  document.getElementById('dCheckmark').style.display=done?'block':'none';
+
+  // count total entries for this week
+  const total=Object.keys(db.entries).filter(k=>k.startsWith(`w${wi}_`)).reduce((a,k)=>a+(db.entries[k]||[]).length,0);
+  document.getElementById('dCnt').textContent=total;
+
+  // day tabs - default to current day if this is current week, else day 1
+  const defaultDay = wi===db.currentWeek ? db.currentDay : 1;
+  renderDetailForDay(wi, defaultDay);
+
+  // weekend
+  const wkndList=getWknd(wi);
+  const wkndCnt=document.getElementById('wkndCnt');
+  if(wkndList.length>0){
+    wkndCnt.style.display='block';
+    wkndCnt.textContent=`${wkndList.length} Antworten`;
+  } else {
+    wkndCnt.style.display='none';
+  }
+}
+
+function renderDetailForDay(wi, day){
+  const wk=W[wi];
+  // day tabs
+  const tabs=document.getElementById('detailDayTabs');
+  tabs.innerHTML='';
+  for(let d=1;d<=DAYS_PER_WEEK;d++){
+    const btn=document.createElement('button');
+    const done=dayDone(wi,d);
+    btn.className='day-tab'+(d===day?' on':'')+(done?' done-day':'');
+    btn.textContent=`Tag ${d}`;
+    btn.onclick=(()=>{ const dd=d; return ()=>renderDetailForDay(wi,dd); })();
+    tabs.appendChild(btn);
+  }
+
+  // stem list
+  const list=document.getElementById('slistEl');
+  list.innerHTML='';
+  wk.s.forEach((stem,si)=>{
+    const entries=getE(wi,si,day);
+    const cnt=entries.length;
+    const r=document.createElement('div');
+    r.className='srow';
+    r.innerHTML=`
+      <div class="sr-lbl">Satz ${si+1}</div>
+      <div class="sr-text">${stem}</div>
+      <div class="sr-cnt ${cnt>=6?'has':cnt>0?'has':''}">${cnt>=6?'✓ '+cnt+' Antworten':cnt>0?cnt+' Antworten · weiter':'Tippen zum Starten'}</div>`;
+    r.onclick=()=>{ fw=wi; fs=si; fd=day; renderFocus(); show('focus'); setTimeout(()=>document.getElementById('fInput').focus(),200); };
+    list.appendChild(r);
+  });
+}
+
+/* ══════ FOCUS ══════ */
+function renderFocus(){
+  document.getElementById('fTitle').textContent=`Woche ${fw+1} · Tag ${fd}`;
+  document.getElementById('fStem').textContent=W[fw].s[fs];
+  document.getElementById('fInput').value='';
+  renderFStemTabs();
+  renderFDayNav();
+  renderFEntries();
+}
+
+function renderFStemTabs(){
+  const nav=document.getElementById('fStemTabs');
+  nav.innerHTML='';
+  W[fw].s.forEach((_,i)=>{
+    const btn=document.createElement('button');
+    btn.className='f-tab'+(i===fs?' on':'');
+    btn.textContent=`${i+1}`;
+    btn.onclick=()=>{ fs=i; renderFocus(); setTimeout(()=>document.getElementById('fInput').focus(),50); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderFDayNav(){
+  const nav=document.getElementById('fDayNav');
+  nav.innerHTML='';
+  for(let d=1;d<=DAYS_PER_WEEK;d++){
+    const btn=document.createElement('button');
+    const has=getE(fw,fs,d).length>0;
+    btn.className='f-day-btn'+(d===fd?' on':'')+(has?' has':'');
+    btn.textContent=`Tag ${d}`;
+    btn.onclick=(()=>{ const dd=d; return ()=>{ fd=dd; renderFDayNav(); renderFEntries(); document.getElementById('fTitle').textContent=`Woche ${fw+1} · Tag ${fd}`; }; })();
+    nav.appendChild(btn);
+  }
+}
+
+function renderFEntries(){
+  const list=getE(fw,fs,fd);
+  const el=document.getElementById('fEntries');
+  el.innerHTML='';
+  if(list.length===0){
+    el.innerHTML='<div style="font-size:14px;color:var(--t3);padding:4px 0;">Noch keine Antworten – fang einfach an.</div>';
+  } else {
+    list.forEach((txt,i)=>{
+      const d=document.createElement('div');
+      d.className='fentry';
+      d.innerHTML=`<span class="fe-n">${i+1}</span><span class="fe-t">${esc(txt)}</span><button class="fe-del" onclick="fDel(${i})">×</button>`;
+      el.appendChild(d);
+    });
+  }
+  const ctr=document.getElementById('fCtr');
+  ctr.textContent=`${list.length} / 6`;
+  ctr.className='f-counter'+(list.length>=6?' ok':'');
+}
+
+function fAdd(){
+  const inp=document.getElementById('fInput');
+  const txt=inp.value.trim();
+  if(!txt) return;
+  const l=getE(fw,fs,fd);
+  l.push(txt);
+  setE(fw,fs,fd,l);
+  inp.value='';
+  renderFEntries();
+  renderFDayNav();
+  inp.focus();
+}
+
+function fDel(i){
+  const l=getE(fw,fs,fd);
+  l.splice(i,1);
+  setE(fw,fs,fd,l);
+  renderFEntries();
+}
+
+function fKey(e){ if(e.key==='Enter'){e.preventDefault();fAdd();} }
+
+function closeFocus(){
+  // advance day if all stems done for current day
+  if(fw===db.currentWeek && fd===db.currentDay){
+    const allStemsDone=W[fw].s.every((_,s)=>getE(fw,s,fd).length>=6);
+    if(allStemsDone && db.currentDay<DAYS_PER_WEEK){
+      db.currentDay++;
+      save();
+    }
+  }
+  renderDetail(vw);
+  renderHome();
+  show('weekdetail');
+}
+
+/* ══════ WEEKEND REFLECTION ══════ */
+function openWeekendReflection(){
+  renderWknd();
+  show('weekend');
+  setTimeout(()=>document.getElementById('wkndInput').focus(),200);
+}
+
+function renderWknd(){
+  const list=getWknd(vw);
+  const el=document.getElementById('wkndEntries');
+  el.innerHTML='';
+  if(list.length===0){
+    el.innerHTML='<div style="font-size:14px;color:var(--t3);padding:4px 0;">Noch keine Antworten.</div>';
+  } else {
+    list.forEach((txt,i)=>{
+      const d=document.createElement('div');
+      d.className='fentry';
+      d.innerHTML=`<span class="fe-n">${i+1}</span><span class="fe-t">${esc(txt)}</span><button class="fe-del" onclick="wkndDel(${i})">×</button>`;
+      el.appendChild(d);
+    });
+  }
+  const ctr=document.getElementById('wkndCtr');
+  ctr.textContent=`${list.length} / 6`;
+  ctr.className='f-counter'+(list.length>=6?' ok':'');
+}
+
+function wkndAdd(){
+  const inp=document.getElementById('wkndInput');
+  const txt=inp.value.trim();
+  if(!txt) return;
+  const l=getWknd(vw);
+  l.push(txt);
+  setWknd(vw,l);
+  inp.value='';
+  renderWknd();
+  // if week now done, advance to next week
+  if(weekDone(vw) && vw===db.currentWeek && db.currentWeek<W.length-1){
+    db.currentWeek++;
+    db.currentDay=1;
+    save();
+  }
+  inp.focus();
+}
+
+function wkndDel(i){
+  const l=getWknd(vw);
+  l.splice(i,1);
+  setWknd(vw,l);
+  renderWknd();
+}
+
+function wkndKey(e){ if(e.key==='Enter'){e.preventDefault();wkndAdd();} }
+
+/* ══════ INIT ══════ */
+load();
+try{
+  if(localStorage.getItem('sw_theme')==='light'){
+    document.body.classList.add('light');
+    document.getElementById('themeBtn').textContent='L';
+  }
+}catch(e){}
+renderHome();
+
+// Kill any old service workers
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(regs=>{
+    regs.forEach(r=>r.unregister());
+  });
+}
+</script>
+
+</body>
+</html>
